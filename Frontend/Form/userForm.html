@@ -1,59 +1,99 @@
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Document</title>
-    <link rel="stylesheet" href="userForm.css">
-</head>
-<body>
-      <div class="container">
-            <header class="app-header">
-                <div class="logo-container">
-                    <h1 class="app-title">Optima Chat</h1>
-                </div>
-            <p class="app-tagline">Connect. Chat. Enjoy.</p>
-            </header>
-    <div class="wrapper" id="formwrapper">
+    <link rel="stylesheet" href="userForm.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="app-header">
+        <div class="logo-container">
+          <h1 class="app-title">Optima Chat</h1>
+        </div>
+        <p class="app-tagline">Connect. Chat. Enjoy.</p>
+      </header>
+      <div class="wrapper" id="formwrapper">
         <div class="form-cont login">
-            <h2>Login</h2>
-            <form id="loginForm" action="/login">
-                <input type="email" placeholder="Enter your email" name="Loginemail" id="Loginemail" required>
-                <small class="error" id="loginEmailError"></small>
+          <h2>Login</h2>
+          <form id="loginForm" action="/login">
+            <input
+              type="email"
+              placeholder="Enter your email"
+              name="Loginemail"
+              id="Loginemail"
+              required
+            />
+            <small class="error" id="loginEmailError"></small>
 
-                <input type="password" placeholder="Enter password" name="Loginassword" id="Loginpassword" required>
-                <small class="error" id="loginPasswordError"></small>
+            <input
+              type="password"
+              placeholder="Enter password"
+              name="Loginassword"
+              id="Loginpassword"
+              required
+            />
+            <small class="error" id="loginPasswordError"></small>
 
-                <div class="forgot-password" tabindex="0">Forgot password?</div>
-                <button type="submit" class="submitbtn">Login</button>
-            
-            </form>
+            <div class="forgot-password" tabindex="0">Forgot password?</div>
+            <button type="submit" class="submitbtn">Login</button>
+          </form>
         </div>
 
-         <div class="form-cont Signup">
-            <h2>Sign Up</h2>
-            <form id="signupForm" action="/signup">
-                <input type="text" placeholder="username" name="username" id="username" required>
-                <small class="error" id="usernameError"></small>
+        <div class="form-cont Signup">
+          <h2>Sign Up</h2>
+          <form id="signupForm" action="/signup">
+            <input
+              type="text"
+              placeholder="username"
+              name="username"
+              id="username"
+              required
+              maxlength="15"
+              minlength="3"
+            />
+            <small class="error" id="usernameError"></small>
 
-                <input type="email" placeholder="Enter your email" name="email" id="email" required>
-                <small class="error" id="signupEmailError"></small>
+            <input
+              type="email"
+              placeholder="Enter your email"
+              name="email"
+              id="email"
+              required
+            />
+            <small class="error" id="signupEmailError"></small>
 
-                <input type="password" placeholder="Enter password" name="password" id="password" required>
-                <small class="error" id="signupPasswordError"></small>
+            <input
+              type="password"
+              placeholder="Enter password"
+              name="password"
+              id="password"
+              required
+            />
+            <small class="error" id="signupPasswordError"></small>
 
-                <label for="" class="accept"> <input type="checkbox" required> I accept the terms & conditions</label>
-                <button type="submit" class="submitbtn">Sign Up</button>
-            </form>
-    </div>
+            <!-- <label for="" class="accept"> <input type="checkbox" required> I accept the terms & conditions</label> -->
+            <button type="submit" class="submitbtn">Sign Up</button>
+          </form>
+        </div>
 
-    <div class="toggle-cont">
-        <h2 id="toggleHeading"> Don't have an account?</h2>
-        <p id="toggleText"> Sign up to get started!</p>
-        <button class="switchbtn" id="togglebtn">Sign Up</button>
-    </div>
-    </div>
+        <div class="toggle-cont">
+          <h2 id="toggleHeading">Don't have an account?</h2>
+          <p id="toggleText">Sign up to get started!</p>
+          <button class="switchbtn" id="togglebtn">Sign Up</button>
+        </div>
+
       </div>
+      <div id="msgModal" class="modal">
+          <div class="modal-cont">
+            <!-- <h3>SUCCESS</h3> -->
+            <p id="modalMsg"></p>
+            <button id="close" class="btn">Close</button>
+          </div>
+        </div>
+        
+    </div>
 
     <script type="module" src="userForm.js"></script>
-</body>
+  </body>
 </html>

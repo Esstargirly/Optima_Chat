@@ -15,9 +15,51 @@
                 <img src="./Images/chatimage.png" class="logo">
                 <h2 class="text-logo">Optima Chat</h2>
             </div>
-            <!-- <button type="button" class="material-symbols-rounded" id="close">keyboard_arrow_down</button> -->
         </div>
 
+         <!-- <div class="course-selector-container">
+            <label for="course-selector">Select Course:</label>
+            <select id="course-selector">
+                <option value="CSC101">CSC 101 - Intro to CS</option>
+                <option value="CSC201">CSC 201 - Data Structures</option>
+                <option value="CSC203">CSC 203 - Operating Systems</option>
+            </select>
+            <span class="current-course">Current Course: CSC101</span>
+        </div> -->
+
+        <!-- Academic Controls -->
+<div class="academic-controls">
+
+    <div class="control-group">
+        <label for="course-selector">Course:</label>
+        <select id="course-selector">
+            <option value="COS101">COS 101 - Intro to Comp sci</option>
+            <option value="COS102">COS 102 - Problem Solving</option>
+            <option value="COS234">COS 234 - Data Structures & Algorithm</option>
+            <option value="COS331">C0S 331 - Operating Systems</option>
+            <option value="COS124">COS 124 - Database Management Sys </option>
+            <option value="COS341">C0S 341 - Comp Architecture & Org</option>
+        </select>
+    </div>
+
+    <div class="control-group">
+        <label for="mode-selector">Mode:</label>
+        <select id="mode-selector">
+            <option value="qa">Q&A</option>
+            <option value="explain">Explain Topic</option>
+            <option value="revision">Revision</option>
+            <option value="topics">List Topics</option>
+        </select>
+    </div>
+
+    <div class="control-group" id="topic-container">
+        <label for="topic-input">Topic:</label>
+        <input type="text" id="topic-input" placeholder="Enter topic..." />
+    </div>
+
+</div>
+
+        
         <div class="chat-body">
             <div class="message bot-msg">
                 <img src="./Images/chatimage.png" class="avatar" >

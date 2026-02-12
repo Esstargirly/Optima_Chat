@@ -5,7 +5,7 @@ const chatForm = document.querySelector(".chat-form");
 const fileInput = document.querySelector("#file-input");
 const fileUpload = document.querySelector(".file-upload");
 const fileCancelBtn = document.querySelector("#file-cancel");
-
+const revisionToggle = document.getElementById("revision-toggle");
 
 const userData = {
     message: null,
@@ -49,8 +49,14 @@ const generateBotResponse = async(incomingMessageDiv) => {
    });
 
     try{
+        const systemPrompt = `
+You are a helpful academic assistant for Computer Science students.
+Current course: ${currentCourse || "general"}.
+${revisionToggle && revisionToggle.checked ? "Please act as a revision tutor and summarize key points." : ""}
+Answer the student's question in a clear, concise, student-friendly way.
+        `;
         //fetch bot reponse from Api
-        const response = await fetch ("http://localhost:3001/chat", {
+        const response = await fetch ("http://localhost:3000/chat", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -196,3 +202,49 @@ chatForm.addEventListener("submit", (e) => {
     handleOutgoingMessage(e);
 } );
 document.querySelector("#file").addEventListener("click", () => fileInput.click())
+
+// --- Course Selector ---
+const courseSelector = document.getElementById("course-selector");
+const currentCourseLabel = document.querySelector(".current-course");
+let currentCourse = courseSelector.value;
+
+courseSelector.addEventListener("change", (e) => {
+    currentCourse = e.target.value;
+    currentCourseLabel.innerText = `Current Course: ${currentCourse}`;
+});
+
+// --- Suggested Prompts ---
+document.querySelectorAll(".prompt-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        messageInput.value = btn.innerText;
+        handleOutgoingMessage(new Event('submit'));
+    });
+});
+
+// --- Materials Button ---
+document.getElementById("materials-btn").addEventListener("click", () => {
+    alert(`Materials for ${currentCourse}:\n- Lecture Notes PDF\n- Recommended Book\n- Online resources`);
+});
+
+// --- Revision Mode Toggle ---
+//const revisionToggle = document.getElementById("revision-toggle");
+const appendRevisionPrompt = () => {
+    if (revisionToggle.checked) {
+        return "Please act as a revision tutor and summarize key points.";
+    }
+    return "";
+}
+
+// --- Modify AI prompt inside generateBotResponse ---
+const systemPrompt = `
+You are a helpful academic assistant for Computer Science students.
+Current course: ${currentCourse}.
+${appendRevisionPrompt()}
+Answer the student's question in a simple, student-friendly way.
+`;
+
+// Include `systemPrompt` in the messages sent to API:
+chatHistory.push({
+    role: "system",
+    content: [{type:"text", text: systemPrompt}]
+});

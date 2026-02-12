@@ -2,7 +2,11 @@ import { validateUsername, validateEmail, validatePassword } from "./validation.
 
 const wrapper = document.getElementById('formwrapper');
 const signUpForm = document.getElementById("signupForm");
-const loginForm = document.getElementById("loginForm")
+const loginForm = document.getElementById("loginForm");
+const modal = document.getElementById("msgModal");
+const modalTitle = document.getElementById("modalTitle");
+const modalMsg = document.getElementById("modalMsg");
+const closeBtn = document.getElementById("close");
 
 const username = document.getElementById("username");
 const email = document.getElementById("email");
@@ -23,20 +27,20 @@ username.addEventListener("input", () =>{
 
 email.addEventListener("input", ()=>{
     const value = email.value.trim();
-    signupEmailError.textContent = validateEmail(value)? "": "Enter a valid email";
+    signupEmailError.textContent = validateEmail(value)? "": "Enter a valid email. The email must contain the @ symbol";
 });
 Loginemail.addEventListener("input", () =>{
     const value = Loginemail.value.trim();
-    loginEmailError.textContent = validateEmail(value)? "": "Enter a valid email"
+    loginEmailError.textContent = validateEmail(value)? "": "Enter a valid email. The email must contain the @ symbol"
 })
 password.addEventListener("input", ()=>{
     const value = password.value.trim();
-    signupPasswordError.textContent = validatePassword(value)? "" : "Password must be strong";
+    signupPasswordError.textContent = validatePassword(value)? "" : "Password must contain an uppercase letter, a lowercase letter, a number, a special character and should be between 8 to 20 characters";
 });
-Loginpassword.addEventListener("input", ()=>{
-    const value = Loginpassword.value.trim();
-    loginPasswordError.textContent = validatePassword(value)? "" : "Password must be strong";
-});
+// Loginpassword.addEventListener("input", ()=>{
+//     const value = Loginpassword.value.trim();
+//     loginPasswordError.textContent = validatePassword(value)? "" : "Password must be strong";
+// });
 
 signUpForm.addEventListener("submit", async function (e) {
   e.preventDefault();
@@ -80,13 +84,18 @@ signUpForm.addEventListener("submit", async function (e) {
     const data = await response.json();
     console.log(data);
     
-
-    if (response.ok) {
-      alert(data.message);
+    if (response.ok) { 
+      showModal(data.message)
+      //alert(data.message);
       signUpForm.reset();
-      window.location.href = data.redirect;
+
+      closeBtn.onclick =() => {
+        modal.style.display = "none";
+        window.location.href = data.redirect;
+      }
     } else {
-      alert(data.error);
+      showModal(data.error)
+      //alert(data.error);
     }
   } catch (err) {
     console.error(err);
@@ -94,6 +103,13 @@ signUpForm.addEventListener("submit", async function (e) {
   }
 });
 
+function showModal(message) {
+  modalMsg.textContent = message;
+  modal.style.display = "flex";
+}
+closeBtn.addEventListener("click", () => {
+  modal.style.display = "none";
+});
 
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -130,18 +146,23 @@ loginForm.addEventListener("submit", async (e) => {
     const data = await response.json();
 
     if (response.ok) {
-      alert(data.message);
+      showModal(data.message)
+      // alert(data.message);
       loginForm.reset();
-      window.location.href = data.redirect;
+
+      closeBtn.onclick = ()=>{
+        modal.style.display = "none";
+        window.location.href = data.redirect;
+      }
     } else {
-      alert(data.error);
+      showModal(data.error)
+      // alert(data.error);
     }
   } catch (err) {
     console.error(err);
     alert("Server error");
   }
 });
-
 
         const togglebtn = document.getElementById('togglebtn');
         const toggleHeading = document.getElementById('toggleHeading');

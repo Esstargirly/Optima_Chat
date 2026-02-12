@@ -8,14 +8,17 @@ body{
     align-items: center;
     justify-content: center;
     min-height: 100vh;
-    background: linear-gradient(#eeef), #c8c7;
+    /* background: linear-gradient() #eeef, #c8c7); */
 }
 .chat-popup{
     position: relative;
-    width: 500px;
+    width: 90%;
+    max-width: 1100px;
+    height: 90vh;
     background: #fff;
     overflow: hidden;
     border-radius: 10px;
+    flex-direction: column;
     box-shadow: 0 0 128px 0 rgba(0, 0, 0, 0.3), 0 32px 64px -48px rgba(0, 0, 0, 0.3);
 }
 .chat-header{
@@ -58,7 +61,18 @@ body{
 .chat-header #close:hover{
     background: rgb(67, 67, 196);
 }
+
 .chat-body{
+    flex: 1;
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #ccccf5 transparent;
+}
+/* .chat-body{
     padding: 25px 25px;
     display: flex;
     flex-direction: column;
@@ -68,7 +82,7 @@ body{
     margin-bottom: 80px;
     scrollbar-width: thin;
     scrollbar-color: #ccccf5 transparent;
-}
+} */
 .chat-body .message{
     display: flex;
     align-items: center;
@@ -146,7 +160,7 @@ body{
     }
 }
 .chat-footer{
-    position: absolute;
+    /* position: absolute; */
     width: 100%;
     bottom: 0;
     background: #fff;
@@ -238,6 +252,113 @@ body{
 .chat-form .file-upload.file-uploaded:hover #file-cancel{
     display: block;
 }
+
+/* Course selector container */
+.course-selector-container {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 20px;
+    background: #f5f5f5;
+    border-bottom: 1px solid #ccc;
+}
+
+.course-selector-container label {
+    font-weight: bold;
+    font-size: 0.95rem;
+}
+
+#course-selector {
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+/* .current-course {
+    font-size: 0.9rem;
+    font-weight: 500;
+} */
+
+/* Suggested prompt buttons */
+/* .suggested-prompts {
+    display: flex;
+    gap: 8px;
+    padding: 5px 20px;
+}
+
+.suggested-prompts .prompt-btn {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 5px;
+    background: rgb(124, 124, 192);
+    color: white;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: 0.2s ease;
+}
+
+.suggested-prompts .prompt-btn:hover {
+    background: rgb(87, 87, 180);
+} */
+
+/* Materials button */
+/* #materials-btn {
+    margin-left: 10px;
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: none;
+    background: rgb(87, 87, 180);
+    color: white;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+#materials-btn:hover {
+    background: rgb(124, 124, 192);
+} */
+
+/* Revision toggle */
+/* #revision-toggle {
+    margin-left: 10px;
+    cursor: pointer;
+} */
+
+/* Academic Controls */
+.academic-controls {
+    display: flex;
+    gap: 15px;
+    padding: 12px 20px;
+    background: #f5f5f5;
+    border-bottom: 1px solid #ddd;
+    flex-wrap: wrap;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.control-group label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #444;
+}
+
+.control-group select,
+.control-group input {
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 0.85rem;
+}
+
+.control-group select:focus,
+.control-group input:focus {
+    outline: none;
+    border-color: rgb(87, 87, 180);
+}
+
 em-emoji-picker{
     position: absolute;
     left: 50%;
@@ -329,11 +450,12 @@ body.show-emoji-picker em-emoji-picker{
     }
 }
 
+
 /* Large devices (laptops and desktops) */
 @media (min-width: 1024px) {
-    .chat-popup {
+    /* .chat-popup {
         width: 480px;
-    }
+    } */
 
     .chat-body {
         height: 480px;
@@ -344,9 +466,9 @@ body.show-emoji-picker em-emoji-picker{
     }
 }
 
-/* Extra large screens */
+/* Extra large screens
 @media (min-width: 1440px) {
     .chat-popup {
         width: 520px;
     }
-}
+} */

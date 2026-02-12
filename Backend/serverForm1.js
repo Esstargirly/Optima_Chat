@@ -22,7 +22,7 @@ mongoose.connect(process.env.MONGO_URI)
 app.get("/", (req, res) => {
     res.sendFile(path.resolve("Frontend/userForm.html"))
 })
-
+//SIGNUP
 app.post("/signup", async (req, res) => {
   try {
     const { username, email, password } = req.body;
@@ -38,7 +38,7 @@ app.post("/signup", async (req, res) => {
     const user = new User({ username, email, password: hashedPassword });
     await user.save();
 
-    res.json({ message: "Signup successful", redirect: "/Frontend/chat.html" });
+    res.json({success: true, message: "Signup successful", redirect: "/Frontend/chat.html" });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Server error" });
@@ -56,7 +56,7 @@ app.post("/login", async (req, res) => {
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) return res.status(401).json({ error: "Invalid password" });
 
-    res.json({ message: "Login successful", redirect: "/Frontend/chat.html" });
+    res.json({success: true, message: "Login successful", redirect: "/Frontend/chat.html" });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Server error" });
