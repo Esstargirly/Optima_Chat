@@ -85,103 +85,18 @@ app.post("/login", async (req, res) => {
 });
 
 // CHAT API
-// app.post("/chat", async (req, res) => {
-//   try {
-//     const { userId, messages } = req.body;
-//     if (!userId) return res.status(400).json({ error: "User ID required" });
-
-//     const systemMessage = messages.find(m => m.role === "system")?.content[0].text || "";
-//     const userMessage = messages.find(m => m.role === "user")?.content[0].text || "";
-//     const course = systemMessage.match(/Current course: (\w+)/)?.[1] || "unknown";
-
-//     // --- Call Mistral AI API ---
-//     const API_URL = "https://api.mistral.ai/v1/chat/completions";
-//     const response = await fetch(API_URL, {
-//       method: "POST",
-//       headers: {
-//         "Authorization": `Bearer ${process.env.apiKey}`,
-//         "Content-Type": "application/json"
-//       },
-//       body: JSON.stringify({
-//         model: "mistral-small-latest",
-//         messages
-//       })
-//     });
-
-//     const data = await response.json();
-//     if (!response.ok) return res.status(500).json({ error: data.error?.message });
-
-//     const reply = data.choices[0].message.content;
-
-//     // --- Save chat to MongoDB ---
-//     await Chat.create({ userId, course, messages, timestamp: new Date() });
-
-//     res.json({ reply });
-
-//   } catch (error) {
-//     console.error(error);
-//     res.status(500).json({ error: "Server error" });
-//   }
-// });
-//chat route
 app.post("/chat", async (req, res) => {
     try {
-        const { userId, courseId, mode, topic, question } = req.body;
+        const { userId, messages } = req.body;
 
-        const chatMode = mode || "general";
-
-        // Fetch course text if courseId is provided
-        let fullText = "";
-        if (courseId) {
-            const course = await Course.findById(courseId);
-            if (course) {
-                fullText = getCoursePDFText(courseId); // cached PDF text
-            }
+        if (!messages || !Array.isArray(messages) || messages.length === 0) {
+            return res.status(400).json({ error: "Messages array is required" });
         }
 
-        // if (!userId || !courseId || !mode) {
-        //     return res.status(400).json({ error: "userId, courseId, and mode are required" });
-        // }
-
-        // // Fetch course from DB
-        // const course = await Course.findById(courseId);
-        // if (!course) return res.status(404).json({ error: "Course not found" });
-        // const fullText = getCoursePDFText(courseId);
-
-        // Prepare system prompt for AI based on mode
-        let systemPrompt = "";
-
-        // if (chatMode === "topics") {
-        //     systemPrompt = `
-        //         You are a helpful academic assistant.
-        //         List all topics covered in this course using the course material provided:
-        //         ${fullText}
-        //     `;
-        // } else if (chatMode === "revision") {
-        //     systemPrompt = `
-        //         You are a helpful academic assistant.
-        //         Summarize the key points from this course material for revision purposes:
-        //         ${fullText}
-        //     `;
-        // } else if (chatMode === "explain") {
-        //     systemPrompt = `
-        //          You are a helpful computer science tutor.
-        //         Explain the topic "${topic}" using the course material provided:
-        //         ${fullText}
-
-        //         If the material does not contain enough information, answer using your general CS knowledge.
-        //     `;
-        // } 
-        // else {
-        //     systemPrompt = `
-        //         You are a helpful computer science tutor.
-        //         Answer the student's question using the course material provided:
-        //         ${fullText}
-
-        //         If the material does not cover the question, answer using your general computer science knowledge.
-        //         Explain clearly and concisely in a student-friendly way.
-        //     `;
-        // }
+        // Extract course name from system message for DB logging
+        const systemMessage = messages.find(m => m.role === "system");
+        const systemText = systemMessage?.content?.[0]?.text || systemMessage?.content || "";
+        const course = String(systemText).match(/Current course: (\w+)/)?.[1] || "unknown";
 
         // Call Mistral AI API
         const API_URL = "https://api.mistral.ai/v1/chat/completions";
@@ -194,30 +109,21 @@ app.post("/chat", async (req, res) => {
             },
             body: JSON.stringify({
                 model: "mistral-small-latest",
-                messages: [
-                    { role: "system", content: systemPrompt },
-                    // { role: "user", content: question || topic || "Please answer." }
-                ]
+                messages
             })
         });
 
         const data = await response.json();
         if (!response.ok) return res.status(500).json({ error: data.error?.message });
 
-        const aiReply = data.choices[0].message.content;
+        const reply = data.choices[0].message.content;
 
-        // Save chat in DB
-        await Chat.create({
-            userId,
-            course: courseId,
-            messages: [
-                { role: "user", content: question || topic || mode },
-                { role: "assistant", content: aiReply }
-            ]
-        });
+        // Save chat to MongoDB
+        if (userId) {
+            await Chat.create({ userId, course, messages, timestamp: new Date() });
+        }
 
-        //Return AI reply
-        res.json({ reply: aiReply });
+        res.json({ reply });
 
     } catch (err) {
         console.error(err);

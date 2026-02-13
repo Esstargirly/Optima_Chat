@@ -114,7 +114,85 @@ body{
 .chat-body .bot-msg .msg-text{
     background: #f2f2ff;
     border-radius: 13px 13px 13px 3px;
+    line-height: 1.6;
 }
+/* --- Markdown content inside bot messages --- */
+.chat-body .bot-msg .msg-text h1,
+.chat-body .bot-msg .msg-text h2,
+.chat-body .bot-msg .msg-text h3,
+.chat-body .bot-msg .msg-text h4 {
+    margin: 10px 0 6px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #333;
+}
+.chat-body .bot-msg .msg-text h1 { font-size: 1.15rem; }
+.chat-body .bot-msg .msg-text h2 { font-size: 1.08rem; }
+.chat-body .bot-msg .msg-text h3 { font-size: 1rem; }
+
+.chat-body .bot-msg .msg-text p {
+    margin: 6px 0;
+}
+.chat-body .bot-msg .msg-text ul,
+.chat-body .bot-msg .msg-text ol {
+    margin: 6px 0;
+    padding-left: 22px;
+}
+.chat-body .bot-msg .msg-text li {
+    margin: 3px 0;
+}
+.chat-body .bot-msg .msg-text code {
+    background: #e4e4f7;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 0.9em;
+    font-family: 'Courier New', Courier, monospace;
+}
+.chat-body .bot-msg .msg-text pre {
+    background: #e4e4f7;
+    padding: 10px 12px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 8px 0;
+}
+.chat-body .bot-msg .msg-text pre code {
+    background: none;
+    padding: 0;
+}
+.chat-body .bot-msg .msg-text strong {
+    font-weight: 700;
+}
+.chat-body .bot-msg .msg-text em {
+    font-style: italic;
+}
+.chat-body .bot-msg .msg-text hr {
+    border: none;
+    border-top: 1px solid #cccce5;
+    margin: 10px 0;
+}
+.chat-body .bot-msg .msg-text blockquote {
+    border-left: 3px solid rgb(87, 87, 180);
+    padding-left: 10px;
+    margin: 8px 0;
+    color: #555;
+}
+.chat-body .bot-msg .msg-text table {
+    border-collapse: collapse;
+    margin: 8px 0;
+    font-size: 0.9em;
+}
+.chat-body .bot-msg .msg-text th,
+.chat-body .bot-msg .msg-text td {
+    border: 1px solid #cccce5;
+    padding: 5px 8px;
+}
+.chat-body .bot-msg .msg-text th {
+    background: #e4e4f7;
+    font-weight: 600;
+}
+/* First/last child margin cleanup */
+.chat-body .bot-msg .msg-text > *:first-child { margin-top: 0; }
+.chat-body .bot-msg .msg-text > *:last-child { margin-bottom: 0; }
 .chat-body .user-msg .msg-text{
     color: #fff;
     background: rgb(87, 87, 180);

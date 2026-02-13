@@ -6,6 +6,8 @@ const fileInput = document.querySelector("#file-input");
 const fileUpload = document.querySelector(".file-upload");
 const fileCancelBtn = document.querySelector("#file-cancel");
 const revisionToggle = document.getElementById("revision-toggle");
+const modeSelector = document.getElementById("mode-selector");
+const topicInput = document.getElementById("topic-input");
 
 const userData = {
     message: null,
@@ -23,6 +25,24 @@ const createMessageElement = (content, ...classes) => {
     div.classList.add("message", ...classes);
     div.innerHTML = content;
     return div;
+}
+
+// Build a fresh system prompt based on current UI state
+const buildSystemPrompt = () => {
+    const mode = modeSelector ? modeSelector.value : "qa";
+    const topic = topicInput ? topicInput.value.trim() : "";
+    let prompt = `You are a helpful academic assistant for Computer Science students.\nCurrent course: ${currentCourse || "general"}.\n`;
+
+    if (mode === "revision") {
+        prompt += "Please act as a revision tutor and summarize key points.\n";
+    } else if (mode === "explain" && topic) {
+        prompt += `Explain the topic "${topic}" clearly and concisely.\n`;
+    } else if (mode === "topics") {
+        prompt += "List the main topics covered in this course.\n";
+    }
+
+    prompt += "Answer the student's question in a clear, concise, student-friendly way.";
+    return prompt;
 }
 
 //Generate bot response using APi
@@ -49,12 +69,12 @@ const generateBotResponse = async(incomingMessageDiv) => {
    });
 
     try{
-        const systemPrompt = `
-You are a helpful academic assistant for Computer Science students.
-Current course: ${currentCourse || "general"}.
-${revisionToggle && revisionToggle.checked ? "Please act as a revision tutor and summarize key points." : ""}
-Answer the student's question in a clear, concise, student-friendly way.
-        `;
+        // Build messages to send: fresh system prompt + conversation history
+        const messagesForApi = [
+            { role: "system", content: [{ type: "text", text: buildSystemPrompt() }] },
+            ...chatHistory
+        ];
+
         //fetch bot reponse from Api
         const response = await fetch ("http://localhost:3000/chat", {
             method: "POST",
@@ -62,7 +82,7 @@ Answer the student's question in a clear, concise, student-friendly way.
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                messages: chatHistory
+                messages: messagesForApi
             })
         });
 
@@ -70,12 +90,11 @@ Answer the student's question in a clear, concise, student-friendly way.
         if (!response.ok) 
             throw new Error (data.error || "Unknown error");
 
-        //extracting and displaying bot response
-        const apiResponseText = data.reply.replace(/\*\*(.*?)\*\*/g, "$1").trim();
-        messageElement.innerHTML = apiResponseText;
-       // console.log(data);
+        //extracting and displaying bot response as formatted HTML
+        const apiResponseText = data.reply.trim();
+        messageElement.innerHTML = marked.parse(apiResponseText);
 
-       //save bot response
+       //save bot response (raw text for conversation history)
        chatHistory.push({
         role: "assistant",
         content: [{type: "text", text: apiResponseText}]
@@ -131,10 +150,9 @@ const handleOutgoingMessage = (e) => {
 //handle enter key press for sending messages
 messageInput.addEventListener("keydown", (e) => {
     const userMessage = e.target.value.trim();
-    if (!userData.message) return;
-    if (e.key === "Enter" && userMessage && !e.shiftKey && window.innerWidth > 768) {
+    if (!userMessage) return;
+    if (e.key === "Enter" && !e.shiftKey && window.innerWidth > 768) {
         handleOutgoingMessage(e);
-       // e.target.value = "";
     }
 });
 
@@ -210,7 +228,9 @@ let currentCourse = courseSelector.value;
 
 courseSelector.addEventListener("change", (e) => {
     currentCourse = e.target.value;
-    currentCourseLabel.innerText = `Current Course: ${currentCourse}`;
+    if (currentCourseLabel) {
+        currentCourseLabel.innerText = `Current Course: ${currentCourse}`;
+    }
 });
 
 // --- Suggested Prompts ---
@@ -222,29 +242,9 @@ document.querySelectorAll(".prompt-btn").forEach(btn => {
 });
 
 // --- Materials Button ---
-document.getElementById("materials-btn").addEventListener("click", () => {
-    alert(`Materials for ${currentCourse}:\n- Lecture Notes PDF\n- Recommended Book\n- Online resources`);
-});
-
-// --- Revision Mode Toggle ---
-//const revisionToggle = document.getElementById("revision-toggle");
-const appendRevisionPrompt = () => {
-    if (revisionToggle.checked) {
-        return "Please act as a revision tutor and summarize key points.";
-    }
-    return "";
+const materialsBtn = document.getElementById("materials-btn");
+if (materialsBtn) {
+    materialsBtn.addEventListener("click", () => {
+        alert(`Materials for ${currentCourse}:\n- Lecture Notes PDF\n- Recommended Book\n- Online resources`);
+    });
 }
-
-// --- Modify AI prompt inside generateBotResponse ---
-const systemPrompt = `
-You are a helpful academic assistant for Computer Science students.
-Current course: ${currentCourse}.
-${appendRevisionPrompt()}
-Answer the student's question in a simple, student-friendly way.
-`;
-
-// Include `systemPrompt` in the messages sent to API:
-chatHistory.push({
-    role: "system",
-    content: [{type:"text", text: systemPrompt}]
-});
