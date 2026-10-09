@@ -1,198 +1,239 @@
 const chatBody = document.querySelector(".chat-body");
 const messageInput = document.querySelector(".msg-input");
-const sendMessageBtn = document.querySelector("#send");
 const chatForm = document.querySelector(".chat-form");
 const fileInput = document.querySelector("#file-input");
 const fileUpload = document.querySelector(".file-upload");
 const fileCancelBtn = document.querySelector("#file-cancel");
+const courseSelect = document.querySelector("#course-select");
+const modeSelect = document.querySelector("#mode-select");
+const modeDesc = document.querySelector("#mode-desc");
 
+// relative URLs, so it works wherever the server is running
+const CHAT_URL = "/chat";
+const COURSES_URL = "/courses";
+// only send the most recent messages so requests don't keep growing
+const MAX_HISTORY = 20;
 
-const userData = {
-    message: null,
-    file: {
-        data: null,
-        mime_type: null
-    }
-}
+let attachedFile = null; // { data, mime_type }
+let isWaiting = false;   // blocks sending while the bot is still replying
 const chatHistory = [];
 const initialInputHeight = messageInput.scrollHeight;
 
-//create message element with dynamic classes and return it
+const scrollToBottom = () => {
+    chatBody.scrollTo({ top: chatBody.scrollHeight, behavior: "smooth" });
+};
+
+// create message element with dynamic classes and return it
 const createMessageElement = (content, ...classes) => {
     const div = document.createElement("div");
     div.classList.add("message", ...classes);
     div.innerHTML = content;
     return div;
-}
+};
 
-//Generate bot response using APi
-const generateBotResponse = async(incomingMessageDiv) => {
-   const messageElement = incomingMessageDiv.querySelector(".msg-text");
+// last few messages only, and always starting with a user message
+const getRecentHistory = () => {
+    const recent = chatHistory.slice(-MAX_HISTORY);
+    while (recent.length && recent[0].role !== "user") recent.shift();
+    return recent;
+};
 
-   const content = [
-    {type: "text", text: userData.message}
-   ];
+// get the bot's reply from the server
+const generateBotResponse = async (incomingMessageDiv, message, file) => {
+    const messageElement = incomingMessageDiv.querySelector(".msg-text");
 
-   if (userData.file.data) {
-    content.push ({
-        type: "image_url",
-        image_url: {
-            url: `data:${userData.file.mime_type};base64,${userData.file.data}`
-        }
-    });
-   }
+    const content = [{ type: "text", text: message }];
+    if (file) {
+        content.push({
+            type: "image_url",
+            image_url: { url: `data:${file.mime_type};base64,${file.data}` }
+        });
+    }
 
-   //save user message
-   chatHistory.push({
-    role: "user",
-    content: content
-   });
+    // save user message
+    chatHistory.push({ role: "user", content });
 
-    try{
-        //fetch bot reponse from Api
-        const response = await fetch ("http://localhost:3001/chat", {
+    try {
+        const response = await fetch(CHAT_URL, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                messages: chatHistory
+                messages: getRecentHistory(),
+                course: courseSelect ? courseSelect.value : "",
+                mode: modeSelect ? modeSelect.value : "general"
             })
         });
 
         const data = await response.json();
-        if (!response.ok) 
-            throw new Error (data.error || "Unknown error");
+        if (!response.ok) throw new Error(data.error || "Unknown error");
 
-        //extracting and displaying bot response
+        // remove **bold** markers and show the reply as plain text
         const apiResponseText = data.reply.replace(/\*\*(.*?)\*\*/g, "$1").trim();
-        messageElement.innerHTML = apiResponseText;
-       // console.log(data);
+        messageElement.style.whiteSpace = "pre-wrap";
+        messageElement.textContent = apiResponseText;
 
-       //save bot response
-       chatHistory.push({
-        role: "assistant",
-        content: [{type: "text", text: apiResponseText}]
-       });
-
-    } catch (error){
-        //handle api response error
-       //console.log(error);
-       messageElement.innerText = error.message;
-       messageElement.style.color = "red";
-       //messageElement.textContent = "Error getting response";
-    } finally{
-        userData.file = {};
+        // save bot response
+        chatHistory.push({
+            role: "assistant",
+            content: [{ type: "text", text: apiResponseText }]
+        });
+    } catch (error) {
+        // the user message got no reply, so take it out of the history
+        chatHistory.pop();
+        messageElement.textContent = error.message;
+        messageElement.style.color = "red";
+    } finally {
+        isWaiting = false;
         incomingMessageDiv.classList.remove("think");
-        chatBody.scrollTo({top: chatBody.scrollHeight, behavior: "smooth"});
+        scrollToBottom();
     }
-}
+};
 
-//handle user outgoing message
+// handle user outgoing message
 const handleOutgoingMessage = (e) => {
     e.preventDefault();
-    userData.message = messageInput.value.trim(); 
+    if (isWaiting) return;
+
+    const message = messageInput.value.trim();
+    if (!message) return;
+
+    // take the attached file (if any) and clear it for the next message
+    const file = attachedFile;
+    attachedFile = null;
+    isWaiting = true;
+
     messageInput.value = "";
     fileUpload.classList.remove("file-uploaded");
-    messageInput.dispatchEvent(new Event ("input"));
+    messageInput.dispatchEvent(new Event("input"));
 
-    //create and display user message
+    // create and display user message
     const messageContent = `<div class="msg-text"></div>
-                                    ${userData.file.data ? `<img src="data:${userData.file.mime_type};base64, ${userData.file.data}" class="attachment"/>`: ""}`;
-   const outgoingMessageDiv = createMessageElement(messageContent, "user-msg");
-   outgoingMessageDiv.querySelector(".msg-text").textContent = userData.message;
-   chatBody.appendChild(outgoingMessageDiv);
-   chatBody.scrollTo({top: chatBody.scrollHeight, behavior: "smooth"});
+        ${file ? `<img src="data:${file.mime_type};base64,${file.data}" class="attachment"/>` : ""}`;
+    const outgoingMessageDiv = createMessageElement(messageContent, "user-msg");
+    outgoingMessageDiv.querySelector(".msg-text").textContent = message;
+    chatBody.appendChild(outgoingMessageDiv);
+    scrollToBottom();
 
-   //simulate bot response with thinking indicator
-   setTimeout (() => {
-    const messageContent = `<img src="./Images/chatimage.png" class="avatar" alt="" width="50px" height="50px">
-                <div class="msg-text">
-                    <div class="thinking">
-                        <div class="dot"></div>
-                        <div class="dot"></div>
-                        <div class="dot"></div>
-                    </div>
-                </div>`;
+    // show the thinking dots, then ask the server
+    setTimeout(() => {
+        const thinkingContent = `<img src="./Images/chatimage.png" class="avatar" alt="" width="50px" height="50px">
+            <div class="msg-text">
+                <div class="thinking">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            </div>`;
 
-    const incomingMessageDiv = createMessageElement(messageContent, "bot-msg", "think");
-    chatBody.appendChild(incomingMessageDiv);
-    chatBody.scrollTo({top: chatBody.scrollHeight, behavior: "smooth"});
-    generateBotResponse(incomingMessageDiv);
-   }, 600)
-}
+        const incomingMessageDiv = createMessageElement(thinkingContent, "bot-msg", "think");
+        chatBody.appendChild(incomingMessageDiv);
+        scrollToBottom();
+        generateBotResponse(incomingMessageDiv, message, file);
+    }, 600);
+};
 
-//handle enter key press for sending messages
+// Enter sends on desktop, Shift+Enter makes a new line
 messageInput.addEventListener("keydown", (e) => {
-    const userMessage = e.target.value.trim();
-    if (!userData.message) return;
-    if (e.key === "Enter" && userMessage && !e.shiftKey && window.innerWidth > 768) {
-        handleOutgoingMessage(e);
-       // e.target.value = "";
+    if (e.key === "Enter" && !e.shiftKey && window.innerWidth > 768) {
+        e.preventDefault();
+        if (messageInput.value.trim()) handleOutgoingMessage(e);
     }
 });
 
-//adjust input height when it's big
+// grow the input as the message gets longer
 messageInput.addEventListener("input", () => {
     messageInput.style.height = `${initialInputHeight}px`;
     messageInput.style.height = `${messageInput.scrollHeight}px`;
-    document.querySelector(".chat-form").style.borderRadius = messageInput.scrollHeight > 
-    initialInputHeight ? "15px" : "32px";
+    chatForm.style.borderRadius =
+        messageInput.scrollHeight > initialInputHeight ? "15px" : "32px";
 });
 
-
-//handle file input change and preview
-fileInput.addEventListener("change", () =>{
-    const file =fileInput.files[0];
+// handle file input change and preview
+fileInput.addEventListener("change", () => {
+    const file = fileInput.files[0];
     if (!file) return;
 
-    //console.log(file);
     const reader = new FileReader();
     reader.onload = (e) => {
         fileUpload.querySelector("img").src = e.target.result;
-        fileUpload.classList.add("file-uploaded")
-        const based64String = e.target.result.split(",") [1];
+        fileUpload.classList.add("file-uploaded");
 
-        //store file data in userdata
-        userData.file =  {
-            data: based64String,
+        attachedFile = {
+            data: e.target.result.split(",")[1],
             mime_type: file.type
-        }
-        //console.log(userData);
+        };
         fileInput.value = "";
-    }
-
+    };
     reader.readAsDataURL(file);
 });
 
-//cancel file upload
+// cancel file upload
 fileCancelBtn.addEventListener("click", () => {
-    userData.file = {};
-    fileUpload.classList.remove("file-uploaded")
+    attachedFile = null;
+    fileUpload.classList.remove("file-uploaded");
 });
 
-//initalizing emoji picker and selection
+// load the course list from the backend
+// if it works, it replaces the fallback list written in chat.html
+async function loadCourses() {
+    if (!courseSelect) return;
+    try {
+        const res = await fetch(COURSES_URL);
+        if (!res.ok) throw new Error("Bad response");
+        const files = await res.json();
+        if (!Array.isArray(files) || files.length === 0) return;
+
+        // keep the first "Select course" option, remove the rest
+        while (courseSelect.options.length > 1) courseSelect.remove(1);
+
+        files.forEach((f) => {
+            const opt = document.createElement("option");
+            opt.value = f;
+            opt.textContent = f.replace(/\.pdf$/i, "");
+            courseSelect.appendChild(opt);
+        });
+    } catch (err) {
+        console.error("Could not load courses, using the list in chat.html:", err);
+    }
+}
+loadCourses();
+
+// emoji picker
 const picker = new EmojiMart.Picker({
     theme: "light",
     skinTonePosition: "none",
     previewPosition: "none",
     onEmojiSelect: (emoji) => {
-        const {selectionStart: start, selectionEnd: end} = messageInput;
+        const { selectionStart: start, selectionEnd: end } = messageInput;
         messageInput.setRangeText(emoji.native, start, end, "end");
         messageInput.focus();
     },
     onClickOutside: (e) => {
         if (e.target.id === "emoji-picker") {
             document.body.classList.toggle("show-emoji-picker");
-        } else{
+        } else {
             document.body.classList.remove("show-emoji-picker");
         }
     }
 });
-    document.querySelector(".chat-form").appendChild(picker);
+chatForm.appendChild(picker);
 
-//sendMessageBtn.addEventListener("submit", (e) => handleOutgoingMessage (e));
-chatForm.addEventListener("submit", (e) => {
-    handleOutgoingMessage(e);
-} );
-document.querySelector("#file").addEventListener("click", () => fileInput.click())
+chatForm.addEventListener("submit", handleOutgoingMessage);
+document.querySelector("#file").addEventListener("click", () => fileInput.click());
+
+// update mode description text when user changes the mode
+const MODE_DESCRIPTIONS = {
+    general: "Mode: General — answer using course material when available.",
+    revision: "Mode: Revision — short summary, then explanation and a few self-test questions.",
+    topics: "Mode: List Topics — list main topics and subtopics found or inferred from the material.",
+    explain: "Mode: Explain Topic — step-by-step explanation with examples and short code snippets where appropriate."
+};
+
+function refreshModeDesc() {
+    if (!modeDesc || !modeSelect) return;
+    const key = (modeSelect.value || "general").toLowerCase();
+    modeDesc.textContent = MODE_DESCRIPTIONS[key] || MODE_DESCRIPTIONS.general;
+}
+
+if (modeSelect) modeSelect.addEventListener("change", refreshModeDesc);
+refreshModeDesc();

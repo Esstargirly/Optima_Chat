@@ -1,43 +1,49 @@
-*{
+* {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
 }
-body{
+
+body {
     background: linear-gradient(135deg, #667eea, #764ba2);
-    height: 100vh;
+    /* min-height (not height) so tall content on phones can scroll instead of being cut off */
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
 }
+
 /* App Header */
 .app-header {
-  text-align: center;
-  margin-bottom: 30px;
+    text-align: center;
+    margin-bottom: 30px;
 }
 
 .logo-container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
 }
 
 .app-title {
-  font-size: 3rem; 
-  font-weight: bold;
-  color: #fff;
-  text-shadow: 2px 2px 5px rgba(0,0,0,0.4); 
+    font-size: 3rem;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.4);
 }
 
 .app-tagline {
-  font-size: 1.1rem;
-  color: #dad8d8;
-  margin-top: 5px;
-  text-shadow: 2px 2px 5px rgba(248, 246, 246, 0.3);
+    font-size: 1.1rem;
+    color: #dad8d8;
+    margin-top: 5px;
+    text-shadow: 2px 2px 5px rgba(248, 246, 246, 0.3);
 }
 
-.wrapper{
+/* Login / Signup card */
+.wrapper {
     background: #fff;
     border-radius: 20px;
     box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
@@ -46,33 +52,42 @@ body{
     display: flex;
     overflow: hidden;
 }
-.form-cont{
-    width: 50%;
+
+.form-cont,
+.toggle-cont {
+    flex: 1; /* the two halves share the width equally */
     padding: 40px;
     transition: all 0.3s ease;
 }
-.form-cont h2{
+
+.form-cont h2 {
     margin-bottom: 20px;
     color: #333;
 }
-.form-cont form{
+
+.form-cont form {
     display: flex;
     flex-direction: column;
 }
+
 .form-cont input[type="text"],
 .form-cont input[type="email"],
 .form-cont input[type="password"] {
     padding: 12px 15px;
-    margin: 10px 0;
+    margin: 10px 0 0;
     border: 1px solid #ccc;
     border-radius: 10px;
-    transition: border 0.3s ease;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
-.form-cont input:focus{
-    border: 2px solid #764ba2;
+
+/* a glow instead of a thicker border, so the input doesn't change size when focused */
+.form-cont input:focus {
+    border-color: #764ba2;
+    box-shadow: 0 0 0 1px #764ba2;
     outline: none;
 }
-.form-cont button.submitbtn{
+
+.form-cont button.submitbtn {
     margin-top: 15px;
     padding: 12px;
     border: none;
@@ -81,30 +96,37 @@ body{
     font-weight: bold;
     border-radius: 10px;
     cursor: pointer;
-    transition: background 0.3s ease;
+    transition: background 0.3s ease, opacity 0.3s ease;
 }
-.form-cont button.submitbtn:hover{
+
+.form-cont button.submitbtn:hover {
     background: linear-gradient(to left, #667eea, #764ba2);
 }
-.toggle-cont{
-    width: 50%;
+
+/* greyed out while a request is running (the JS disables the button) */
+.form-cont button.submitbtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.toggle-cont {
     background: linear-gradient(to bottom right, #667eea, #764ba2);
     color: white;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    padding: 40px;
+    padding: 20px;
     text-align: center;
     position: relative;
 }
-.toggle-cont h2{
+
+.toggle-cont h2,
+.toggle-cont p {
     margin-bottom: 20px;
 }
-.toggle-cont p{
-    margin-bottom: 20px;
-}
-.toggle-cont button.switchbtn{
+
+.toggle-cont button.switchbtn {
     padding: 8px 25px;
     background-color: transparent;
     border: 2px solid white;
@@ -115,21 +137,25 @@ body{
     transition: background 0.3s ease;
     margin-top: 5px;
 }
-.toggle-cont button.switchbtn:hover{
+
+.toggle-cont button.switchbtn:hover {
     background-color: rgba(255, 255, 255, 0.2);
 }
 
-.form-cont.Signup{
+/* only one form shows at a time */
+.form-cont.Signup {
     display: none;
 }
-.wrapper.active .form-cont.login{
-    display: none;
 
+.wrapper.active .form-cont.login {
+    display: none;
 }
-.wrapper.active .form-cont.Signup{
+
+.wrapper.active .form-cont.Signup {
     display: block;
 }
-.forgot-password{
+
+.forgot-password {
     color: #764ba2;
     margin-top: 8px;
     font-size: 0.9rem;
@@ -137,35 +163,92 @@ body{
     align-self: flex-start;
     text-decoration: underline;
 }
-.accept{
-    margin-top: 10px 0 0 0;
-    font-size: 0.9rem;
-    user-select: none;
+
+/* keyboard users can see where they are */
+.forgot-password:focus-visible,
+.form-cont button:focus-visible,
+.toggle-cont button:focus-visible,
+.btn:focus-visible {
+    outline: 3px solid #b9a3e8;
+    outline-offset: 2px;
 }
-.accept input[type="checkbox"]{
-    margin-right: 8px;
-}
-.form-cont, .toggle-cont{
-    width: 100%;
-}
-.toggle-cont{
-    padding: 20px;
-}
-.error{
-    color: red;
-    font-size: 10px;
-    height: 12px;
-    margin-top: 3px;
+
+/* error text under each input; it can wrap onto several lines for the long password message */
+.error {
+    color: #d93025;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    min-height: 1rem;
+    margin-block: 6px 0;
     display: block;
 }
 
+/* Message popup */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.modal-cont {
+    background: white;
+    padding: 20px;
+    width: 300px;
+    max-width: 100%;
+    border-radius: 10px;
+    text-align: center;
+    animation: pop 0.3s ease-in-out;
+}
+
+.modal-cont p {
+    overflow-wrap: anywhere;
+}
+
+@keyframes pop {
+    from {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.btn {
+    width: 100px;
+    padding: 6px;
+    margin-top: 20px;
+    background: rgb(103, 185, 103);
+    color: #fff;
+    border-radius: 10px;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: #226322;
+}
+
+/* Tablets and phones */
 @media screen and (max-width: 768px) {
     .wrapper {
         flex-direction: column;
-        width: 90%;
+        width: 100%;
     }
 
-    .form-cont, .toggle-cont {
+    .form-cont,
+    .toggle-cont {
+        flex: none;
         width: 100%;
         padding: 20px;
     }
@@ -178,10 +261,11 @@ body{
         font-size: 1rem;
     }
 
+    /* 16px stops iPhones from zooming in when you tap an input */
     .form-cont input[type="text"],
     .form-cont input[type="email"],
     .form-cont input[type="password"] {
-        font-size: 0.95rem;
+        font-size: 1rem;
     }
 
     .form-cont button.submitbtn,
@@ -191,8 +275,16 @@ body{
     }
 }
 
-/* SMALLER PHONES */
+/* Smaller phones */
 @media screen and (max-width: 480px) {
+    body {
+        padding: 12px;
+    }
+
+    .app-header {
+        margin-bottom: 20px;
+    }
+
     .app-title {
         font-size: 2rem;
     }
